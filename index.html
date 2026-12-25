@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090d0b">
+<title>PROJECT ZERO</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#090d0b;--panel:#121a16;--panel2:#1a2820;--green:#a4f4b5;--muted:#91a097;--line:#26352b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -15%,#20372a 0,#090d0b 42%);color:#f2f7f3;font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:520px;margin:auto;padding:22px 17px 34px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}.brand{font-weight:900;letter-spacing:2px;color:var(--green);font-size:14px}.tag{font-size:10px;border:1px solid #41634b;color:var(--green);padding:6px 9px;border-radius:20px;letter-spacing:1px}
+h1{font-size:32px;line-height:1.03;letter-spacing:-1.2px;margin:0 0 10px;font-weight:900}.sub{color:var(--muted);margin:0 0 24px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px}.stat,.card{background:linear-gradient(145deg,#17221b,#101713);border:1px solid var(--line);border-radius:17px}.stat{padding:13px 10px}.num{font-size:24px;color:var(--green);font-weight:800}.label{font-size:11px;color:var(--muted);margin-top:2px}
+.card{padding:18px;margin-bottom:14px}.eyebrow{font-size:10px;letter-spacing:1.6px;color:var(--green);font-weight:800;margin-bottom:10px}.card h2{font-size:21px;margin:0 0 8px}.desc{color:#b1beb5;line-height:1.5;font-size:13px;margin:0 0 17px}
+.actions{display:grid;gap:9px}.action{width:100%;background:#1b2a21;border:1px solid #304838;color:#f4fff6;border-radius:12px;padding:14px;text-align:left;font-weight:650;font-size:14px;display:flex;justify-content:space-between;align-items:center}.action:active{transform:scale(.985);background:#263d2e}.action small{color:var(--green);font-weight:500}
+.notice{color:var(--muted);font-size:11px;line-height:1.45;margin:12px 2px}.bar{height:7px;border-radius:10px;background:#26352b;overflow:hidden;margin:9px 0 5px}.fill{height:100%;width:0;background:var(--green);transition:width .3s}
+.row{display:flex;justify-content:space-between;align-items:center}.secondary{background:transparent;color:var(--green);border:1px solid #41634b;border-radius:12px;padding:12px 14px;font-weight:700;width:100%;margin-top:8px}
+.log{color:#b7c4bb;font-size:12px;line-height:1.6;min-height:24px}.toast{color:var(--green);font-size:12px;min-height:20px;margin-top:10px}
+footer{text-align:center;color:#59675e;font-size:10px;letter-spacing:1px;margin-top:25px}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">PROJECT ZERO</div><div class="tag">BETA 0.1</div></div>
+ <h1>ТВОЯ ИСТОРИЯ<br>НАЧИНАЕТСЯ<br>С НУЛЯ.</h1>
+ <p class="sub">Каждый выбор меняет твою историю.</p>
+ <section class="stats">
+  <div class="stat"><div class="num" id="energy">100</div><div class="label">Энергия</div></div>
+  <div class="stat"><div class="num" id="xp">0</div><div class="label">Опыт</div></div>
+  <div class="stat"><div class="num" id="level">1</div><div class="label">Уровень</div></div>
+ </section>
+ <section class="card">
+  <div class="eyebrow">СЕГОДНЯШНЕЕ СОБЫТИЕ</div>
+  <h2 id="eventTitle">Неизвестный город</h2>
+  <p class="desc" id="eventDesc">Ты оказался в новом городе. У тебя есть энергия и возможность сделать первый шаг. Как поступишь?</p>
+  <div class="eyebrow">ВЫБЕРИ СВОЁ ДЕЙСТВИЕ</div>
+  <div class="actions" id="actions">
+   <button class="action" data-cost="12" data-xp="18">Исследовать территорию <small>−12 энергии</small></button>
+   <button class="action" data-cost="8" data-xp="12">Искать ресурсы <small>−8 энергии</small></button>
+   <button class="action" data-cost="5" data-xp="15">Помочь жителю <small>−5 энергии</small></button>
+   <button class="action" data-cost="15" data-xp="25">Выполнить испытание <small>−15 энергии</small></button>
+  </div>
+  <div class="toast" id="toast" aria-live="polite"></div>
+ </section>
+ <section class="card">
+  <div class="row"><strong>Твой прогресс</strong><span class="label" id="progressText">0 / 100 XP</span></div>
+  <div class="bar"><div class="fill" id="progress"></div></div>
+  <p class="notice">Получай опыт, открывай уровни и возвращайся за новыми событиями.</p>
+ </section>
+ <section class="card">
+  <div class="eyebrow">ИСТОРИЯ ДЕЙСТВИЙ</div>
+  <div class="log" id="log">Твоя история пока чиста. Сделай первый выбор.</div>
+  <button class="secondary" id="share">Пригласить друга</button>
+  <button class="secondary" id="reset">Начать заново</button>
+ </section>
+ <p class="notice">Демо-версия: прогресс хранится только в этом браузере. Для общего рейтинга и синхронизации между устройствами понадобится сервер.</p>
+ <footer>PROJECT ZERO · YOUR WORLD, YOUR CHOICE</footer>
+</main>
+<script>
+const tg=window.Telegram?.WebApp;
+tg?.ready(); tg?.expand();
+const defaults={energy:100,xp:0,level:1,log:[]};
+let state;
+try{state={...defaults,...JSON.parse(localStorage.getItem('pz-save')||'{}')};}catch(e){state={...defaults};}
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('pz-save',JSON.stringify(state));render();}
+function render(){
+ $('energy').textContent=state.energy;$('xp').textContent=state.xp;$('level').textContent=state.level;
+ const within=state.xp%100;$('progressText').textContent=within+' / 100 XP';$('progress').style.width=within+'%';
+ $('log').textContent=state.log.length?state.log.slice(-4).reverse().join(' · '):'Твоя история пока чиста. Сделай первый выбор.';
+ document.querySelectorAll('.action').forEach(b=>b.disabled=state.energy<Number(b.dataset.cost));
+}
+document.querySelectorAll('.action').forEach(b=>b.addEventListener('click',()=>{
+ const cost=Number(b.dataset.cost),gain=Number(b.dataset.xp);
+ if(state.energy<cost){$('toast').textContent='Энергии пока недостаточно. Вернись позже.';return;}
+ state.energy-=cost;state.xp+=gain;
+ const newLevel=Math.floor(state.xp/100)+1;
+ if(newLevel>state.level){state.level=newLevel;$('toast').textContent='Новый уровень открыт!';}
+ else $('toast').textContent='+'+gain+' XP. Выбор записан в твою историю.';
+ state.log.push(b.textContent.trim().split('−')[0]+' (+'+gain+' XP)');
+ save();
+}));
+$('share').addEventListener('click',async()=>{
+ const text='Я начал историю в PROJECT ZERO. Попробуй пройти свой путь с нуля!';
+ if(tg?.switchInlineQuery){tg.switchInlineQuery(text,[]);}
+ else if(navigator.share){try{await navigator.share({title:'PROJECT ZERO',text});}catch(e){}}
+ else if(navigator.clipboard){try{await navigator.clipboard.writeText(text);$('toast').textContent='Текст приглашения скопирован.';}catch(e){$('toast').textContent=text;}}
+ else $('toast').textContent=text;
+});
+$('reset').addEventListener('click',()=>{if(confirm('Сбросить весь прогресс на этом устройстве?')){state={...defaults,log:[]};save();$('toast').textContent='Новая история начинается.';}});
+render();
+</script>
+</body></html>
