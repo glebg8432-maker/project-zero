@@ -102,8 +102,28 @@ footer{text-align:center;color:#59675e;font-size:10px;letter-spacing:1px;margin-
 <div class="tag">BETA 0.2</div>
 </div>
 
-<div class="stats">
-<div class="stat"><div class="num" id="energy">100</div><div class="label">Энергия</div></div>
+<div class="card">
+ <div class="eyebrow">ИНВЕНТАРЬ И МАГАЗИН</div>
+<h2>Твои предметы</h2>
+<p class="desc">Покупай полезные предметы за кредиты и используй их в путешествии.</p>
+
+<div id="inventoryList"></div>
+
+<div class="eyebrow" style="margin-top:20px">МАГАЗИН ZERO CITY</div>
+
+<button class="btn" onclick="buyItem('cell')">
+🔋 Энергоблок
+<small>Восстанавливает 30 энергии · Цена: 20 кредитов</small>
+</button>
+
+<button class="btn" onclick="buyItem('notes')">
+📘 Архивные записи
+<small>Дают 25 XP · Цена: 30 кредитов</small>
+</button>
+
+<div class="toast" id="shopToast"></div>
+</div>
+<div class="stat"
 <div class="stat"><div class="num" id="xp">0</div><div class="label">Опыт</div></div>
 <div class="stat"><div class="num" id="level">1</div><div class="label">Уровень</div></div>
 <div class="stat"><div class="num" id="coins">0</div><div class="label">Кредиты</div></div>
@@ -212,7 +232,12 @@ tg?.ready();
 tg?.expand();
 
 const defaults={
-energy:100,xp:0,level:1,coins:0,
+energy:100,
+xp:0,
+level:1,
+coins:0,
+energyUpdatedAt:Date.now(),
+inventory:{cell:0,notes:0},
 visited:['square'],
 talked:[],
 done:[],
@@ -229,7 +254,11 @@ state.talked=Array.isArray(state.talked)?state.talked:[];
 state.done=Array.isArray(state.done)?state.done:[];
 state.eventDone=Array.isArray(state.eventDone)?state.eventDone:[];
 state.log=Array.isArray(state.log)?state.log:[];
-state.coins=Number(state.coins)||0;
+state.inventory={
+cell:Number(state.inventory?.cell)||0,
+notes:Number(state.inventory?.notes)||0
+};
+state.energyUpdatedAt=Number(state.energyUpdatedAt)||Date.now();
 state.xp=Number(state.xp)||0;
 state.energy=Number(state.energy??100);
 state.level=Math.floor(state.xp/100)+1;
@@ -348,6 +377,21 @@ save();
 }
 
 function render(){
+$('inventoryList').innerHTML=`
+<div class="task">
+<strong>🔋 Энергоблок: ${state.inventory.cell} шт.</strong>
+<p>Восстанавливает 30 энергии.</p>
+<button class="btn" onclick="useItem('cell')" ${state.inventory.cell<=0||state.energy>=100?'disabled':''}>Использовать</button>
+</div>
+
+<div class="task">
+<strong>📘 Архивные записи: ${state.inventory.notes} шт.</strong>
+<p>Дают 25 опыта.</p>
+<button class="btn" onclick="useItem('notes')" ${state.inventory.notes<=0?'disabled':''}>Изучить</button>
+</div>
+`;
+
+updateEnergyTimer();
 $('energy').textContent=state.energy;
 $('xp').textContent=state.xp;
 $('level').textContent=state.level;
@@ -403,6 +447,107 @@ $('doneCount').textContent=state.done.length;
 $('log').innerHTML=state.log.length?state.log.slice(-12).reverse().map(x=>'• '+x).join('<br>'):'История пока пуста.';
 }
 
+// ВОССТАНОВЛЕНИЕ ЭНЕРГИИ
+
+function regenEnergy(){
+const now=Date.now();
+
+if(state.energy>=100){
+state.energy=100;
+state.energyUpdatedAt=now;
+return false;
+}
+
+const elapsed=now-state.energyUpdatedAt;
+const gained=Math.floor(elapsed/300000);
+
+if(gained>0){
+state.energy=Math.min(100,state.energy+gained);
+state.energyUpdatedAt+=gained*300000;
+
+if(state.energy>=100){
+state.energyUpdatedAt=now;
+}
+
+localStorage.setItem('pz-save',JSON.stringify(state));
+return true;
+}
+
+return false;
+}
+
+function updateEnergyTimer(){
+const el=$('energyTimer');
+if(!el)return;
+
+if(state.energy>=100){
+el.textContent='Максимум';
+return;
+}
+
+const elapsed=Date.now()-state.energyUpdatedAt;
+const remaining=300000-(elapsed%300000);
+const minutes=Math.floor(remaining/60000);
+const seconds=Math.floor((remaining%60000)/1000);
+
+el.textContent=' +1 через '+minutes+':'+String(seconds).padStart(2,'0');
+}
+
+// ПОКУПКА ПРЕДМЕТОВ
+
+function buyItem(id){
+const items={
+cell:{price:20,name:'Энергоблок'},
+notes:{price:30,name:'Архивные записи'}
+};
+
+const item=items[id];
+if(!item)return;
+
+if(state.coins<item.price){
+$('shopToast').textContent='Недостаточно кредитов!';
+return;
+}
+
+state.coins-=item.price;
+state.inventory[id]++;
+record('Куплено: '+item.name);
+
+save();
+$('shopToast').textContent='Покупка успешна!';
+}
+
+// ИСПОЛЬЗОВАНИЕ ПРЕДМЕТОВ
+
+function useItem(id){
+if(!state.inventory[id]||state.inventory[id]<=0)return;
+
+if(id==='cell'){
+if(state.energy>=100){
+$('shopToast').textContent='Энергия уже полностью восстановлена.';
+return;
+}
+
+state.inventory.cell--;
+state.energy=Math.min(100,state.energy+30);
+
+if(state.energy>=100){
+state.energyUpdatedAt=Date.now();
+}
+
+record('Использован энергоблок. Энергия восстановлена.');
+}
+
+if(id==='notes'){
+state.inventory.notes--;
+addXP(25);
+record('Изучены архивные записи: +25 XP.');
+}
+
+save();
+$('shopToast').textContent='Предмет использован!';
+}  
+  
 function resetGame(){
 if(!confirm('Точно начать игру заново? Весь прогресс будет удалён.'))return;
 state={...defaults,visited:['square'],talked:[],done:[],eventDone:[],log:[],current:'square'};
@@ -413,6 +558,16 @@ $('toast').textContent='Новая история начинается.';
 
 if(!state.current)state.current='square';
 render();
+regenEnergy();
+render();
+
+setInterval(()=>{
+if(regenEnergy()){
+render();
+}else{
+updateEnergyTimer();
+}
+},1000);
 </script>
 </body>
 </html>
