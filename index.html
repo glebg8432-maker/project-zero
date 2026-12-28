@@ -320,4 +320,326 @@ const actions={
    state.explores++;state.daily.explore++;
    return "Ты изучил новый маршрут и нашёл полезные сведения.";
  }},
- sc
+ scavenge:{name:"Поиск ресурсов",cost:8,xp:14,credits:14,run:()=>{
+   state.resources++;state.daily.resources++;
+   return "Ты собрал материалы и получил немного кредитов.";
+ }},
+ help:{name:"Помощь жителю",cost:5,xp:12,credits:12,run:()=>{
+   state.helps++;state.daily.help++;
+   return "Житель поблагодарил тебя. Добрые дела меняют город.";
+ }},
+ challenge:{name:"Испытание",cost:15,xp:35,credits:20,run:()=>{
+   state.challenges++;
+   return "Ты справился с испытанием и стал опытнее.";
+ }}
+};
+
+function doAction(key){
+  const a=actions[key];
+  if(!a)return;
+  if(state.energy<a.cost){
+    toast("Недостаточно энергии. Она восстанавливается со временем.");
+    return;
+  }
+  state.energy-=a.cost;
+  state.spent+=a.cost;
+  state.actions++;
+  state.daily.actions++;
+  const detail=a.run();
+  gainXP(a.xp);
+  state.credits+=a.credits;
+  state.eventIndex++;
+  addLog(a.name,detail+" +"+a.xp+" XP · +"+a.credits+" ◆");
+  save();
+  render();
+  toast(detail);
+}
+
+function openModal(title,body,buttons){
+  $("modalTitle").textContent=title;
+  $("modalBody").innerHTML=body;
+  $("modalActions").innerHTML="";
+  buttons.forEach(b=>{
+    const btn=document.createElement("button");
+    btn.className=b.primary?"primary":"secondary";
+    btn.textContent=b.label;
+    btn.onclick=()=>{
+      closeModal();
+      b.run&&b.run();
+    };
+    $("modalActions").appendChild(btn);
+  });
+  $("modalBack").classList.add("show");
+}
+
+function closeModal(){$("modalBack").classList.remove("show");}
+
+$("modalBack").addEventListener("click",e=>{
+  if(e.target===$("modalBack"))closeModal();
+});
+
+function visitLocation(id){
+  const l=locations.find(x=>x.id===id);
+  if(!l)return;
+  if(state.level<l.level){
+    toast("Район откроется на "+l.level+" уровне.");
+    return;
+  }
+  openModal(l.icon+" "+l.name,
+    "<p>"+l.event+"</p><p><b>"+l.choice+"</b></p><p class='muted'>Награда: +"+l.xp+" XP · +"+l.reward+" ◆ · −"+l.energy+" энергии</p>",
+    [
+      {label:"Позже",run:()=>{}},
+      {label:"Сделать выбор",primary:true,run:()=>{
+        if(state.energy<l.energy){
+          toast("Недостаточно энергии.");
+          return;
+        }
+        state.energy-=l.energy;
+        state.spent+=l.energy;
+        state.visited.push(id);
+        state.credits+=l.reward;
+        gainXP(l.xp);
+        addLog("Посещение: "+l.name,"Ты принял решение: "+l.choice.toLowerCase()+".");
+        save();
+        render();
+        toast("Район исследован. Награда получена!");
+      }}
+    ]
+  );
+}
+
+const dailyTasks=[
+ {id:"actions",title:"Сделать 3 действия",desc:"Используй любые действия в городе.",icon:"⚡",goal:3,reward:35,check:()=>state.daily.actions},
+ {id:"explore",title:"Исследовать город",desc:"Исследуй территорию дважды.",icon:"🧭",goal:2,reward:30,check:()=>state.daily.explore},
+ {id:"help",title:"Помочь жителям",desc:"Совершить одно доброе дело.",icon:"🤝",goal:1,reward:25,check:()=>state.daily.help},
+ {id:"resources",title:"Собрать ресурсы",desc:"Найди ресурсы один раз.",icon:"📦",goal:1,reward:25,check:()=>state.daily.resources}
+];
+
+const longTasks=[
+ {id:"first",title:"Первый шаг",desc:"Выполни любое действие.",goal:1,reward:50,check:()=>state.actions},
+ {id:"traveler",title:"Путешественник",desc:"Посети 3 района.",goal:3,reward:100,check:()=>new Set(state.visited).size},
+ {id:"kind",title:"Добро возвращается",desc:"Помоги жителям 5 раз.",goal:5,reward:100,check:()=>state.helps},
+ {id:"veteran",title:"Опытный игрок",desc:"Достигни 5 уровня.",goal:5,reward:150,check:()=>state.level}
+];
+
+function claimTask(id,isLong){
+  const list=isLong?longTasks:dailyTasks;
+  const task=list.find(t=>t.id===id);
+  if(!task)return;
+  const claimed=isLong?state.claimedLong:state.claimedTasks;
+  if(claimed.includes(id)||task.check()<task.goal)return;
+  claimed.push(id);
+  state.credits+=task.reward;
+  gainXP(Math.ceil(task.reward/3));
+  addLog("Получена награда: "+task.title,"+"+task.reward+" ◆");
+  save();
+  render();
+  toast("Награда получена: +"+task.reward+" ◆");
+}
+
+function renderTasks(){
+  $("dailyDate").textContent=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"short"}).toUpperCase();
+  $("taskList").innerHTML=dailyTasks.map(t=>{
+    const n=Math.min(t.goal,t.check());
+    const claimed=state.claimedTasks.includes(t.id);
+    const ready=n>=t.goal;
+    return `<div class="task" style="padding:12px 0;border-bottom:1px solid #263247"><div class="task-icon">${t.icon}</div><div class="task-main"><b>${t.title}</b><small>${t.desc} · ${n}/${t.goal}</small><div class="bar" style="margin-top:7px"><i style="width:${n/t.goal*100}%"></i></div></div><div><div class="reward">+${t.reward} ◆</div><button class="claim ${claimed?"done":""}" ${(!ready||claimed)?"disabled":""} data-claim="${t.id}">${claimed?"Получено":ready?"Забрать":"В процессе"}</button></div></div>`;
+  }).join("");
+
+  $("longTasks").innerHTML=longTasks.map(t=>{
+    const n=Math.min(t.goal,t.check());
+    const claimed=state.claimedLong.includes(t.id);
+    const ready=n>=t.goal;
+    return `<div class="task" style="padding:11px 0;border-bottom:1px solid #263247"><div class="task-icon">🎯</div><div class="task-main"><b>${t.title}</b><small>${t.desc} · ${n}/${t.goal}</small><div class="bar" style="margin-top:7px"><i style="width:${n/t.goal*100}%"></i></div></div><div><div class="reward">+${t.reward} ◆</div><button class="claim ${claimed?"done":""}" ${(!ready||claimed)?"disabled":""} data-long="${t.id}">${claimed?"Получено":ready?"Забрать":"В процессе"}</button></div></div>`;
+  }).join("");
+
+  document.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>claimTask(b.dataset.claim,false));
+  document.querySelectorAll("[data-long]").forEach(b=>b.onclick=()=>claimTask(b.dataset.long,true));
+}
+
+const achievements=[
+ {id:"start",icon:"🌱",name:"Начало пути",desc:"Сделай первое действие",ok:()=>state.actions>=1},
+ {id:"explorer",icon:"🧭",name:"Исследователь",desc:"Исследуй 5 раз",ok:()=>state.explores>=5},
+ {id:"helper",icon:"🤝",name:"Доброе сердце",desc:"Помоги 5 жителям",ok:()=>state.helps>=5},
+ {id:"collector",icon:"📦",name:"Собиратель",desc:"Собери 5 ресурсов",ok:()=>state.resources>=5},
+ {id:"challenger",icon:"⚔️",name:"Испытатель",desc:"Пройди 3 испытания",ok:()=>state.challenges>=3},
+ {id:"city",icon:"🏙️",name:"Знаток города",desc:"Открой 3 района",ok:()=>state.unlocked.length>=3},
+ {id:"level",icon:"⭐",name:"Новый уровень",desc:"Достигни 5 уровня",ok:()=>state.level>=5},
+ {id:"rich",icon:"◆",name:"Капитал",desc:"Накопи 250 кредитов",ok:()=>state.credits>=250}
+];
+
+function renderAchievements(){
+  const count=achievements.filter(a=>a.ok()).length;
+  $("achievementCount").textContent=count+" / "+achievements.length;
+  $("achievements").innerHTML=achievements.map(a=>`<div class="achievement ${a.ok()?"unlocked":""}"><div class="medal">${a.icon}</div><b>${a.name}</b><small>${a.desc} · ${a.ok()?"Получено":"Не получено"}</small></div>`).join("");
+}
+
+function renderLocations(){
+  $("locations").innerHTML=locations.map(l=>{
+    const unlocked=state.level>=l.level;
+    return `<button class="loc ${unlocked?"":"locked"}" data-loc="${l.id}"><span class="loc-icon">${l.icon}</span>${unlocked?"":'<span class="lock">🔒</span>'}<b>${l.name}</b><small>${unlocked?l.desc:"Откроется на "+l.level+" уровне"}</small></button>`;
+  }).join("");
+  document.querySelectorAll("[data-loc]").forEach(b=>b.onclick=()=>visitLocation(b.dataset.loc));
+}
+
+function renderLogs(){
+  $("recentLog").innerHTML=state.logs.length?state.logs.slice(0,7).map(l=>`<div class="log"><b>${escapeHTML(l.title)}</b><small>${escapeHTML(l.detail)} · ${new Date(l.time).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small></div>`).join(""):'<div class="empty">Твоя история пока чиста. Сделай первый выбор.</div>';
+}
+
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function renderRank(){
+  const rows=[
+    {name:state.name,level:state.level,xp:state.level*100+state.xp,me:true},
+    {name:"Городской архивариус",level:4,xp:370},
+    {name:"Тихий исследователь",level:3,xp:245},
+    {name:"Ночной курьер",level:2,xp:155}
+  ].sort((a,b)=>b.xp-a.xp);
+
+  $("leaderboard").innerHTML=rows.map((r,i)=>`<div class="task" style="padding:12px 2px;border-bottom:1px solid #263247"><div class="task-icon">${["🥇","🥈","🥉","✦"][i]||"✦"}</div><div class="task-main"><b>${escapeHTML(r.name)} ${r.me?"(ты)":""}</b><small>Уровень ${r.level} · ${r.xp} очков опыта</small></div><span class="reward">#${i+1}</span></div>`).join("");
+}
+
+function render(){
+  const xpPct=state.xp/XP_PER_LEVEL*100;
+  $("energy").textContent=Math.floor(state.energy);
+  $("xp").textContent=state.xp;
+  $("level").textContent=state.level;
+  $("credits").textContent=state.credits;
+  $("xpLabel").textContent=state.xp+" / "+XP_PER_LEVEL+" XP";
+  $("xpBar").style.width=xpPct+"%";
+  $("profileXp").textContent=state.xp+" / "+XP_PER_LEVEL;
+  $("profileBar").style.width=xpPct+"%";
+  $("playerName").textContent=state.name;
+  $("avatar").textContent=(state.name[0]||"P").toUpperCase();
+
+  const rank=state.level>=10?"ЛЕГЕНДА":state.level>=5?"ВЕТЕРАН":state.level>=3?"ИССЛЕДОВАТЕЛЬ":"НОВИЧОК";
+  $("rankPill").textContent=rank.toUpperCase();
+  $("playerRank").textContent="Уровень "+state.level+" · "+rank;
+  $("visitedCount").textContent=new Set(state.visited).size;
+  $("helpCount").textContent=state.helps;
+  $("spentCount").textContent=state.spent;
+  $("daysCount").textContent=Math.max(1,Math.floor((Date.now()-new Date(state.createdAt).getTime())/86400000)+1);
+  $("eventTitle").textContent=events[state.eventIndex%events.length][0];
+  $("eventText").textContent=events[state.eventIndex%events.length][1];
+  $("eventCount").textContent="СОБЫТИЕ "+String(state.eventIndex+1).padStart(2,"0");
+
+  document.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>doAction(b.dataset.action));
+  renderLocations();
+  renderLogs();
+  renderTasks();
+  renderAchievements();
+  renderRank();
+}
+
+function switchPage(page){
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.page===page));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>switchPage(t.dataset.page)));
+
+function dailyBonus(){
+  if(state.lastDaily===today()){
+    toast("Ежедневный бонус уже получен. Возвращайся завтра!");
+    return;
+  }
+  state.lastDaily=today();
+  state.energy=Math.min(MAX_ENERGY,state.energy+30);
+  state.credits+=40;
+  gainXP(20);
+  addLog("Ежедневный бонус","Ты получил +30 энергии, +40 кредитов и +20 XP.");
+  save();
+  render();
+  toast("Бонус получен: +30 ⚡ · +40 ◆ · +20 XP");
+}
+
+$("dailyBtn").onclick=dailyBonus;
+
+$("renameBtn").onclick=()=>openModal("Имя игрока",
+  '<p>Как тебя называть в Zero City?</p><input id="nameInput" maxlength="20" value="'+escapeHTML(state.name)+'" style="width:100%;padding:12px;border-radius:11px;border:1px solid #3b4861;background:#0d1421;color:white;font:inherit">',
+  [
+    {label:"Отмена"},
+    {label:"Сохранить",primary:true,run:()=>{
+      state.name=safeName($("nameInput")?.value||state.name);
+      save();
+      render();
+      toast("Имя обновлено.");
+    }}
+  ]
+);
+
+$("resetBtn").onclick=()=>openModal("Начать заново?",
+  "<p>Весь локальный прогресс PROJECT ZERO на этом устройстве будет сброшен. Это действие нельзя отменить.</p>",
+  [
+    {label:"Отмена"},
+    {label:"Сбросить прогресс",primary:true,run:()=>{
+      state=defaultState();
+      save();
+      render();
+      switchPage("city");
+      toast("Новая история начинается с нуля.");
+    }}
+  ]
+);
+
+function share(){
+  const url="https://t.me/ProjectZeroGameBot";
+  const text="Присоединяйся ко мне в PROJECT ZERO — твой мир, твой выбор!";
+  if(window.Telegram?.WebApp?.openTelegramLink){
+    window.Telegram.WebApp.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));
+  }else if(navigator.share){
+    navigator.share({title:"PROJECT ZERO",text,url}).catch(()=>{});
+  }else{
+    navigator.clipboard?.writeText(url).then(()=>toast("Ссылка скопирована."),()=>toast(url));
+  }
+}
+
+$("shareBtn").onclick=share;
+$("shareBtn").setAttribute("aria-label","Пригласить друга");
+
+const tg=window.Telegram?.WebApp;
+if(tg){
+  tg.ready();
+  tg.expand();
+  try{
+    tg.setHeaderColor("#080b12");
+    tg.setBackgroundColor("#080b12");
+  }catch(e){}
+  $("tgStatus").textContent="Подключено · "+(tg.initDataUnsafe?.user?.first_name||"Telegram");
+  if(tg.initDataUnsafe?.user?.first_name&&state.name==="Путник"){
+    state.name=safeName(tg.initDataUnsafe.user.first_name);
+  }
+}else{
+  $("tgStatus").textContent="Открыто в браузере · Telegram SDK доступен при запуске из бота";
+}
+
+regenEnergy();
+if(!state.daily||state.daily.date!==today()){
+  state.daily={date:today(),explore:0,help:0,actions:0,resources:0};
+}
+save();
+render();
+
+setInterval(()=>{
+  if(state.energy<MAX_ENERGY){
+    state.energy=Math.min(MAX_ENERGY,state.energy+ENERGY_PER_MINUTE/60);
+    $("energy").textContent=Math.floor(state.energy);
+  }
+},1000);
+
+setInterval(()=>{save();},15000);
+
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden){
+    regenEnergy();
+    render();
+    save();
+  }
+});
+})();
+</script>
+</body>
+</html>
