@@ -1,704 +1,323 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#090d0b">
-<title>PROJECT ZERO — ZERO CITY</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="PROJECT ZERO — твой мир, твой выбор. Telegram Mini App.">
+<title>PROJECT ZERO</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
 <style>
-:root{
-  --bg:#090d0b;
-  --panel:#121a16;
-  --panel2:#1a2820;
-  --green:#a4f4b5;
-  --muted:#91a097;
-  --line:#26352b;
-  --gold:#f2d58b;
-}
+:root{color-scheme:dark;--bg:#080b12;--panel:#111725;--panel2:#151e2e;--line:#263247;--muted:#8b98ad;--text:#f3f6fc;--accent:#8b7cff;--cyan:#4bd8d0;--gold:#f2c66d;--red:#ff7777;--green:#72d6a0}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:radial-gradient(circle at 50% -10%,#203b2b 0,#090d0b 43%);
-  color:#f2f7f3;
-  font:15px system-ui,-apple-system,Segoe UI,sans-serif;
-  min-height:100vh;
-}
-main{max-width:540px;margin:auto;padding:20px 16px 105px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
-.brand{font-weight:900;letter-spacing:2px;color:var(--green);font-size:15px}
-.tag{font-size:10px;border:1px solid #41634b;color:var(--green);padding:6px 10px;border-radius:20px}
-h1{font-size:31px;line-height:1.05;margin:0 0 8px;letter-spacing:-1px}
-h2{font-size:20px;margin:0 0 8px}
-.sub{color:var(--muted);font-size:13px;margin:0 0 22px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:17px}
-.stat{background:linear-gradient(145deg,#17251c,#101713);border:1px solid var(--line);border-radius:14px;padding:11px 7px;min-width:0}
-.num{font-size:21px;color:var(--green);font-weight:850}
-.label{font-size:10px;color:var(--muted);margin-top:3px}
-.card{background:linear-gradient(145deg,#17221b,#101713);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:13px}
-.eyebrow{font-size:10px;letter-spacing:1.5px;color:var(--green);font-weight:800;margin-bottom:10px}
-.desc{font-size:13px;line-height:1.55;color:#b1beb5;margin:0 0 14px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.bar{height:7px;background:#26352b;border-radius:10px;overflow:hidden;margin:9px 0}
-.fill{height:100%;background:var(--green);width:0;transition:width .3s}
-.btn{
-  width:100%;border:1px solid #304838;background:#1b2a21;
-  color:#f4fff6;border-radius:12px;padding:13px;
-  font-weight:700;font-size:13px;text-align:left;margin-top:8px;
-}
-.btn:active{transform:scale(.985)}
-.btn:disabled{opacity:.4}
-.btn small{color:var(--green);display:block;margin-top:4px;font-weight:500}
-.primary{background:var(--green);color:#102016;border-color:var(--green);text-align:center}
-.secondary{background:transparent;color:var(--green);border-color:#41634b;text-align:center}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.district{background:#142019;border:1px solid var(--line);border-radius:14px;padding:13px;min-height:125px}
-.district .emoji{font-size:25px;margin-bottom:8px}
-.district strong{font-size:13px;display:block}
-.district p{font-size:11px;color:var(--muted);line-height:1.4;margin:6px 0}
-.district.locked{opacity:.48}
-.district button{width:100%;margin-top:7px;background:#203429;color:var(--green);border:0;border-radius:8px;padding:9px;font-weight:700;font-size:11px}
-.npc{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.npc:last-child{border:0}
-.avatar{width:43px;height:43px;border-radius:13px;background:#263d2e;display:grid;place-items:center;font-size:23px}
-.npc-info{flex:1}
-.npc-info strong{font-size:13px}
-.npc-info p{font-size:11px;color:var(--muted);margin:3px 0}
-.npc button{background:#203429;color:var(--green);border:0;border-radius:9px;padding:9px;font-size:11px;font-weight:700}
-.task{padding:12px 0;border-bottom:1px solid var(--line)}
-.task:last-child{border:0}
-.task strong{font-size:13px}
-.task p{font-size:11px;color:var(--muted);margin:5px 0}
-.task button{margin-top:7px}
-.log{font-size:12px;line-height:1.8;color:#b7c4bb;min-height:20px;overflow-wrap:anywhere}
-.toast{font-size:12px;color:var(--green);min-height:19px;margin-top:10px;line-height:1.5}
-.notice{font-size:11px;color:var(--muted);line-height:1.5}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#202b48 0,#0b1020 40%,var(--bg) 75%);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:0 0 calc(86px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.app{max-width:760px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 20px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#8d7dff,#3c9fd5);font-weight:900;box-shadow:0 7px 24px #675bff44}
+.brand b{letter-spacing:.14em;font-size:14px}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em}
+.top-right{display:flex;gap:7px}
+.icon-btn{background:#151d2c;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:13px}
+.hero{position:relative;overflow:hidden;border:1px solid #394365;border-radius:23px;padding:22px 20px;background:linear-gradient(125deg,#202c49 0%,#171e35 48%,#142a37 100%);box-shadow:0 18px 50px #0005}
+.hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #8b7cff55;border-radius:50%;right:-55px;top:-65px;box-shadow:0 0 0 23px #8b7cff0c,0 0 0 48px #8b7cff09}
+.eyebrow{font-size:10px;letter-spacing:.22em;color:#aeb8d1;font-weight:800}
+.hero h1{font-size:clamp(28px,7vw,42px);line-height:1.02;margin:10px 0 8px;letter-spacing:-.04em}
+.hero h1 span{color:#9e92ff}
+.hero p{max-width:390px;color:#c2cbe0;margin:0;font-size:13px}
+.hero-bottom{display:flex;align-items:center;gap:8px;margin-top:18px;flex-wrap:wrap}
+.pill{border:1px solid #ffffff25;background:#ffffff0d;border-radius:30px;padding:6px 10px;font-size:11px;color:#e3e8f5}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:13px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px 9px;min-width:0}
+.stat .ico{font-size:15px}
+.stat strong{display:block;font-size:20px;margin-top:3px;line-height:1.15}
+.stat small{color:var(--muted);font-size:10px}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:23px 2px 10px}
+.section-head h2{font-size:15px;letter-spacing:.08em;margin:0}
+.section-head span{font-size:11px;color:var(--muted)}
+.card{background:linear-gradient(150deg,#151e2d,#101622);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:10px}
+.event-card{border-color:#514b83;background:linear-gradient(135deg,#1c2140,#121b2a)}
+.event-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tag{font-size:9px;letter-spacing:.14em;color:#b9b0ff;background:#8b7cff20;padding:5px 8px;border-radius:30px}
+.event-card h3{font-size:19px;margin:10px 0 5px}
+.event-card p{color:#b6c0d2;font-size:13px;margin:0}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.action{background:#1a2538;border:1px solid #34435d;border-radius:14px;padding:12px;text-align:left;min-height:87px;transition:transform .12s,border-color .12s}
+.action:active,.primary:active,.loc:active{transform:scale(.98)}
+.action b{display:block;font-size:12px;margin:5px 0 2px}
+.action small{color:var(--muted);font-size:10px}
+.action .aico{font-size:19px}
+.progress-wrap{margin-top:14px}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:#c0c9da;margin-bottom:7px}
+.bar{height:7px;background:#283247;border-radius:20px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--cyan));border-radius:20px;transition:width .3s}
+.location-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.loc{position:relative;overflow:hidden;text-align:left;border-radius:17px;padding:14px;background:linear-gradient(145deg,#18263a,#111a29);border:1px solid var(--line);min-height:116px}
+.loc.locked{opacity:.58;filter:saturate(.55)}
+.loc .loc-icon{font-size:24px}
+.loc b{display:block;margin:7px 0 2px;font-size:13px}
+.loc small{font-size:10px;color:var(--muted)}
+.loc .lock{position:absolute;right:12px;top:12px;font-size:14px}
+.task{display:flex;align-items:center;gap:11px}
+.task-icon{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#202c43;display:grid;place-items:center;font-size:18px}
+.task-main{flex:1;min-width:0}
+.task-main b{display:block;font-size:12px}
+.task-main small{color:var(--muted);font-size:10px}
+.reward{color:var(--gold);font-size:11px;white-space:nowrap}
+.claim{background:#2b3151;color:#c9c4ff;border-radius:10px;padding:8px 10px;font-size:11px}
+.claim.done{color:var(--green);background:#1a3a32}
+.tabs{position:fixed;z-index:10;bottom:0;left:0;right:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#0b101bed;backdrop-filter:blur(18px);border-top:1px solid #283247;display:flex;justify-content:center}
+.tab-inner{max-width:760px;width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.tab{background:transparent;color:#8491a8;border-radius:13px;padding:8px 3px;font-size:10px}
+.tab span{display:block;font-size:18px;margin-bottom:2px}
+.tab.active{background:#242746;color:#d7d2ff}
 .page{display:none}
 .page.active{display:block}
-.nav{
-  position:fixed;bottom:0;left:0;right:0;
-  background:rgba(9,15,11,.96);backdrop-filter:blur(12px);
-  border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(3,1fr);
-  padding:10px max(10px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));
-  z-index:10;
-}
-.nav button{background:transparent;border:0;color:var(--muted);font-size:11px;font-weight:700;padding:8px}
-.nav button.active{color:var(--green)}
-footer{text-align:center;color:#59675e;font-size:10px;letter-spacing:1px;margin-top:25px}
-@media(max-width:360px){
-  main{padding-left:11px;padding-right:11px}
-  .stats{gap:5px}
-  .stat{padding:9px 5px}
-  .num{font-size:18px}
-  .label{font-size:9px}
-}
+.profile-head{display:flex;align-items:center;gap:13px}
+.avatar{width:58px;height:58px;border-radius:19px;background:linear-gradient(140deg,#8b7cff,#39b8b3);display:grid;place-items:center;font-size:25px;font-weight:900}
+.profile-head h2{margin:0;font-size:18px}
+.profile-head p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mini-stat{background:#151f30;border:1px solid var(--line);border-radius:14px;padding:13px}
+.mini-stat small{color:var(--muted);font-size:10px}
+.mini-stat b{display:block;font-size:19px;margin-top:4px}
+.achievement-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.achievement{padding:12px;border:1px solid var(--line);border-radius:14px;background:#121b29}
+.achievement .medal{font-size:22px}
+.achievement b{display:block;font-size:11px;margin-top:5px}
+.achievement small{font-size:10px;color:var(--muted)}
+.achievement.unlocked{border-color:#766bd0;background:#1b2040}
+.primary{width:100%;border-radius:13px;padding:13px 15px;background:linear-gradient(100deg,#7969ed,#4d9ed0);font-weight:800;font-size:12px;letter-spacing:.04em}
+.secondary{background:#1a2537;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:11px}
+.muted{color:var(--muted)}
+.log{border-bottom:1px solid #263247;padding:10px 0;font-size:12px}
+.log:last-child{border:0}
+.log small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:12px}
+.notice{padding:11px 13px;background:#172538;border:1px solid #2e4762;border-radius:13px;color:#aebbd0;font-size:11px;margin-top:10px}
+.toast{position:fixed;z-index:30;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e8eaff;color:#12172a;padding:10px 15px;border-radius:12px;font-size:12px;font-weight:700;box-shadow:0 8px 30px #0008;transition:.2s;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-back{display:none;position:fixed;inset:0;z-index:20;background:#03060bd9;align-items:flex-end;justify-content:center;padding:15px}
+.modal-back.show{display:flex}
+.modal{width:100%;max-width:520px;background:#151e2e;border:1px solid #3a4760;border-radius:22px;padding:19px;max-height:82vh;overflow:auto}
+.modal h3{margin:0 0 7px;font-size:19px}
+.modal p{color:#b7c1d3;font-size:13px}
+.modal-actions{display:flex;gap:8px;margin-top:15px}
+.modal-actions>*{flex:1}
+@media(min-width:600px){.app{padding-top:24px}.hero{padding:28px}.stats{gap:12px}.stat{padding:15px}.action-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:360px){.app{padding-left:11px;padding-right:11px}.stats{gap:5px}.stat{padding:10px 6px}.stat strong{font-size:17px}.stat small{font-size:9px}.action-grid{gap:7px}.action{padding:10px}.hero{padding:18px}}
 </style>
 </head>
-
 <body>
-<main>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="logo">PZ</div><div><b>PROJECT ZERO</b><small>YOUR WORLD · YOUR CHOICE</small></div></div>
+    <div class="top-right"><button class="icon-btn" id="dailyBtn">🎁 Бонус</button></div>
+  </header>
 
-<div class="top">
-  <div class="brand">PROJECT ZERO</div>
-  <div class="tag">BETA 0.3</div>
+  <main>
+    <section class="page active" id="page-city">
+      <div class="hero">
+        <div class="eyebrow">BETA 1.0 · MAXIMUM EDITION</div>
+        <h1>ТВОЯ ИСТОРИЯ<br>НАЧИНАЕТСЯ <span>С НУЛЯ.</span></h1>
+        <p>Город скрывает сотни историй. Исследуй его, помогай людям и решай, кем станешь.</p>
+        <div class="hero-bottom"><span class="pill">🌆 ZERO CITY</span><span class="pill" id="rankPill">НОВИЧОК</span><span class="pill">● ONLINE</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="ico">⚡</span><strong id="energy">100</strong><small>Энергия</small></div>
+        <div class="stat"><span class="ico">✦</span><strong id="xp">0</strong><small>Опыт</small></div>
+        <div class="stat"><span class="ico">⬆</span><strong id="level">1</strong><small>Уровень</small></div>
+        <div class="stat"><span class="ico">◆</span><strong id="credits">0</strong><small>Кредиты</small></div>
+      </div>
+      <div class="card event-card">
+        <div class="event-top"><span class="tag">СЕГОДНЯШНЕЕ СОБЫТИЕ</span><span class="muted" id="eventCount">СОБЫТИЕ 01</span></div>
+        <h3 id="eventTitle">Неизвестный город</h3>
+        <p id="eventText">Ты оказался в новом городе. У тебя есть энергия и возможность сделать первый шаг. Как поступишь?</p>
+        <div class="section-head"><h2>ВЫБЕРИ СВОЁ ДЕЙСТВИЕ</h2><span>каждый выбор важен</span></div>
+        <div class="action-grid">
+          <button class="action" data-action="explore"><span class="aico">🧭</span><b>Исследовать</b><small>−12 энергии · +24 XP</small></button>
+          <button class="action" data-action="scavenge"><span class="aico">📦</span><b>Искать ресурсы</b><small>−8 энергии · +14 XP</small></button>
+          <button class="action" data-action="help"><span class="aico">🤝</span><b>Помочь жителю</b><small>−5 энергии · +12 XP</small></button>
+          <button class="action" data-action="challenge"><span class="aico">⚔️</span><b>Испытание</b><small>−15 энергии · +35 XP</small></button>
+        </div>
+        <div class="progress-wrap"><div class="progress-label"><span>ПРОГРЕСС УРОВНЯ</span><b id="xpLabel">0 / 100 XP</b></div><div class="bar"><i id="xpBar"></i></div></div>
+      </div>
+      <div class="section-head"><h2>РАЙОНЫ ZERO CITY</h2><span>открывай новые места</span></div>
+      <div class="location-grid" id="locations"></div>
+      <div class="section-head"><h2>ПОСЛЕДНИЕ СОБЫТИЯ</h2><span>твоя история</span></div>
+      <div class="card" id="recentLog"><div class="empty">Твоя история пока чиста. Сделай первый выбор.</div></div>
+    </section>
+
+    <section class="page" id="page-tasks">
+      <div class="section-head"><h2>ЗАДАНИЯ</h2><span>маленькие шаги — большой путь</span></div>
+      <div class="card">
+        <div class="event-top"><b>☀️ ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</b><span class="tag" id="dailyDate">СЕГОДНЯ</span></div>
+        <div id="taskList"></div>
+      </div>
+      <div class="section-head"><h2>ДОЛГОСРОЧНЫЕ ЦЕЛИ</h2><span>награды за развитие</span></div>
+      <div class="card" id="longTasks"></div>
+      <div class="notice">Ежедневные задания обновляются автоматически при смене даты. Выполненные награды сохраняются в этом браузере.</div>
+    </section>
+
+    <section class="page" id="page-profile">
+      <div class="section-head"><h2>ПРОФИЛЬ ИГРОКА</h2><span>личное дело</span></div>
+      <div class="card">
+        <div class="profile-head"><div class="avatar" id="avatar">P</div><div><h2 id="playerName">Путник</h2><p id="playerRank">Уровень 1 · Новичок</p></div></div>
+        <div class="progress-wrap"><div class="progress-label"><span>ОПЫТ ДО СЛЕДУЮЩЕГО УРОВНЯ</span><b id="profileXp">0 / 100</b></div><div class="bar"><i id="profileBar"></i></div></div>
+        <button class="secondary" style="margin-top:13px" id="renameBtn">✎ Изменить имя</button>
+      </div>
+      <div class="two-col">
+        <div class="mini-stat"><small>🧭 Исследовано районов</small><b id="visitedCount">0</b></div>
+        <div class="mini-stat"><small>🤝 Добрых дел</small><b id="helpCount">0</b></div>
+        <div class="mini-stat"><small>⚡ Потрачено энергии</small><b id="spentCount">0</b></div>
+        <div class="mini-stat"><small>📅 Дней в игре</small><b id="daysCount">1</b></div>
+      </div>
+      <div class="section-head"><h2>ДОСТИЖЕНИЯ</h2><span id="achievementCount">0 / 8</span></div>
+      <div class="achievement-grid" id="achievements"></div>
+      <div class="section-head"><h2>НАСТРОЙКИ</h2></div>
+      <div class="card">
+        <div class="task"><div class="task-icon">💾</div><div class="task-main"><b>Локальное сохранение</b><small>Прогресс хранится на этом устройстве</small></div><span class="reward">АКТИВНО</span></div>
+        <div class="log">Telegram Mini App <small id="tgStatus">Проверяем подключение…</small></div>
+        <div class="log">Версия игры <small>PROJECT ZERO · MAXIMUM · 1.0</small></div>
+        <button class="secondary" id="shareBtn" style="width:100%;margin-top:10px">↗ Пригласить друга</button>
+        <button class="secondary" id="resetBtn" style="width:100%;margin-top:8px;color:#ff9999">Начать заново</button>
+      </div>
+      <div class="notice">Это автономная версия: общий рейтинг, синхронизация между устройствами и серверные аккаунты пока не подключены.</div>
+    </section>
+
+    <section class="page" id="page-rank">
+      <div class="section-head"><h2>ТАБЛИЦА ЛИДЕРОВ</h2><span>локальный рейтинг</span></div>
+      <div class="card">
+        <div class="event-card" style="padding:13px;border-radius:13px"><b>🏆 ТВОЯ ПОЗИЦИЯ</b><p style="margin:5px 0 0">Пока ты соревнуешься только со своими прошлыми результатами. Глобальный рейтинг появится после подключения сервера.</p></div>
+        <div id="leaderboard" style="margin-top:12px"></div>
+      </div>
+      <div class="notice">Рейтинг на этом экране демонстрационный и не сравнивает игроков Telegram. Не вводи здесь пароли или токены.</div>
+    </section>
+  </main>
 </div>
 
-<div class="stats">
-  <div class="stat">
-    <div class="num" id="energy">100</div>
-    <div class="label">Энергия <span id="energyTimer">Максимум</span></div>
-  </div>
-  <div class="stat">
-    <div class="num" id="xp">0</div>
-    <div class="label">Опыт</div>
-  </div>
-  <div class="stat">
-    <div class="num" id="level">1</div>
-    <div class="label">Уровень</div>
-  </div>
-  <div class="stat">
-    <div class="num" id="coins">0</div>
-    <div class="label">Кредиты</div>
-  </div>
-</div>
-
-<!-- CITY PAGE -->
-<section class="page active" id="city">
-  <h1>ZERO CITY</h1>
-  <p class="sub">Город, в котором каждое решение имеет значение.</p>
-
-  <div class="card">
-    <div class="eyebrow">ТВОЯ ТОЧКА ОТСЧЁТА</div>
-    <h2 id="districtTitle">Центральная площадь</h2>
-    <p class="desc" id="districtDesc">Ты находишься в центре ZERO CITY. Здесь начинается твоя история.</p>
-    <div class="row">
-      <span class="label">Прогресс следующего уровня</span>
-      <strong id="progressText">0 / 100 XP</strong>
-    </div>
-    <div class="bar"><div class="fill" id="progress"></div></div>
-  </div>
-
-  <div class="eyebrow">РАЙОНЫ ГОРОДА</div>
-  <div class="grid" id="districts"></div>
-
-  <div class="card" style="margin-top:14px">
-    <div class="eyebrow">СОБЫТИЕ РАЙОНА</div>
-    <h2 id="eventTitle">Первое сообщение</h2>
-    <p class="desc" id="eventDesc"></p>
-    <div id="eventActions"></div>
-    <div class="toast" id="toast"></div>
-  </div>
-
-  <div class="card">
-    <div class="eyebrow">ЖИТЕЛИ ZERO CITY</div>
-
-    <div class="npc">
-      <div class="avatar">👩‍🔬</div>
-      <div class="npc-info">
-        <strong>Мира</strong>
-        <p>Исследовательница города</p>
-      </div>
-      <button onclick="talk('mira')">Поговорить</button>
-    </div>
-
-    <div class="npc">
-      <div class="avatar">🧑‍🔧</div>
-      <div class="npc-info">
-        <strong>Леон</strong>
-        <p>Механик и изобретатель</p>
-      </div>
-      <button onclick="talk('leon')">Поговорить</button>
-    </div>
-
-    <div class="npc">
-      <div class="avatar">📚</div>
-      <div class="npc-info">
-        <strong>Ада</strong>
-        <p>Хранительница архива</p>
-      </div>
-      <button onclick="talk('ada')">Поговорить</button>
-    </div>
-    <div class="toast" id="npcToast"></div>
-  </div>
-
-  <div class="card">
-    <div class="eyebrow">ИНВЕНТАРЬ</div>
-    <h2>Твои предметы</h2>
-    <p class="desc">Используй предметы, чтобы восстановить энергию или получить опыт.</p>
-    <div id="inventoryList"></div>
-  </div>
-
-  <div class="card">
-    <div class="eyebrow">МАГАЗИН ZERO CITY</div>
-    <h2>Полезные предметы</h2>
-    <button class="btn" onclick="buyItem('cell')">
-      🔋 Энергоблок
-      <small>Восстанавливает 30 энергии · Цена: 20 кредитов</small>
-    </button>
-    <button class="btn" onclick="buyItem('notes')">
-      📘 Архивные записи
-      <small>Дают 25 XP · Цена: 30 кредитов</small>
-    </button>
-    <div class="toast" id="shopToast"></div>
-  </div>
-</section>
-
-<!-- TASKS PAGE -->
-<section class="page" id="tasks">
-  <h1>ЗАДАНИЯ</h1>
-  <p class="sub">Маленькие шаги открывают большие возможности.</p>
-
-  <div class="card">
-    <div class="eyebrow">ТВОИ ЦЕЛИ</div>
-    <div id="taskList"></div>
-  </div>
-
-  <div class="card">
-    <div class="eyebrow">СИСТЕМА ДОСТИЖЕНИЙ</div>
-    <h2>Новые возможности</h2>
-    <p class="desc">Выполняй задания, получай опыт и кредиты. Новые районы открываются вместе с твоим уровнем.</p>
-  </div>
-</section>
-
-<!-- PROFILE PAGE -->
-<section class="page" id="profile">
-  <h1>ПРОФИЛЬ</h1>
-  <p class="sub">Твоя история в ZERO CITY.</p>
-
-  <div class="card">
-    <div class="eyebrow">ИГРОК ZERO CITY</div>
-    <h2 id="profileLevel">Уровень 1</h2>
-    <p class="desc" id="profileText">Начало большого пути.</p>
-
-    <div class="row">
-      <span class="label">Всего опыта</span>
-      <strong id="profileXP">0 XP</strong>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <span class="label">Кредиты</span>
-      <strong id="profileCoins">0</strong>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <span class="label">Открытые районы</span>
-      <strong id="visitedCount">1</strong>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <span class="label">Встреченные жители</span>
-      <strong id="talkedCount">0</strong>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <span class="label">Выполненные задания</span>
-      <strong id="doneCount">0</strong>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="eyebrow">ИСТОРИЯ ДЕЙСТВИЙ</div>
-    <div class="log" id="log">История пока пуста.</div>
-  </div>
-
-  <div class="card">
-    <div class="eyebrow">УПРАВЛЕНИЕ</div>
-    <p class="notice">Прогресс хранится в памяти браузера на этом устройстве. Очистка данных браузера может удалить сохранение.</p>
-    <button class="btn secondary" onclick="resetGame()">Начать заново</button>
-  </div>
-</section>
-
-<footer>PROJECT ZERO · YOUR WORLD, YOUR CHOICE</footer>
-</main>
-
-<nav class="nav">
-  <button class="active" onclick="showPage('city',this)">🏙 ГОРОД</button>
-  <button onclick="showPage('tasks',this)">📋 ЗАДАНИЯ</button>
-  <button onclick="showPage('profile',this)">👤 ПРОФИЛЬ</button>
-</nav>
+<nav class="tabs"><div class="tab-inner">
+  <button class="tab active" data-page="city"><span>🗺️</span>Город</button>
+  <button class="tab" data-page="tasks"><span>📋</span>Задания</button>
+  <button class="tab" data-page="profile"><span>👤</span>Профиль</button>
+  <button class="tab" data-page="rank"><span>🏆</span>Рейтинг</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<div class="modal-back" id="modalBack"><div class="modal" id="modal"><h3 id="modalTitle"></h3><div id="modalBody"></div><div class="modal-actions" id="modalActions"></div></div></div>
 
 <script>
-const tg = window.Telegram?.WebApp;
-if(tg){
-  tg.ready();
-  tg.expand();
-}
+(() => {
+"use strict";
+const SAVE_KEY = "pz-save";
+const MAX_ENERGY = 100;
+const ENERGY_PER_MINUTE = 1;
+const XP_PER_LEVEL = 100;
+const $ = id => document.getElementById(id);
+const today = () => new Date().toISOString().slice(0,10);
+const now = () => Date.now();
 
-const SAVE_KEY = 'pz-save';
-const ENERGY_INTERVAL = 300000;
-
-const defaults = {
-  energy:100,
-  xp:0,
-  level:1,
-  coins:0,
-  energyUpdatedAt:Date.now(),
-  inventory:{cell:0,notes:0},
-  visited:['square'],
-  current:'square',
-  talked:[],
-  done:[],
-  eventDone:[],
-  log:[]
-};
-
-function loadState(){
-  try{
-    const old = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
-    const s = {...defaults,...old};
-
-    s.energy = Math.max(0,Math.min(100,Number(s.energy) || 0));
-    s.xp = Math.max(0,Number(s.xp) || 0);
-    s.level = Math.floor(s.xp / 100) + 1;
-    s.coins = Math.max(0,Number(s.coins) || 0);
-    s.energyUpdatedAt = Number(s.energyUpdatedAt) || Date.now();
-
-    s.inventory = {
-      cell:Math.max(0,Number(old.inventory?.cell) || 0),
-      notes:Math.max(0,Number(old.inventory?.notes) || 0)
-    };
-
-    s.visited = Array.isArray(old.visited) ? old.visited : ['square'];
-    if(!s.visited.includes('square')) s.visited.unshift('square');
-
-    s.talked = Array.isArray(old.talked) ? old.talked : [];
-    s.done = Array.isArray(old.done) ? old.done : [];
-    s.eventDone = Array.isArray(old.eventDone) ? old.eventDone : [];
-    s.log = Array.isArray(old.log) ? old.log : [];
-
-    const allowed = ['square','green','archive','observatory'];
-    if(!allowed.includes(s.current)) s.current = 'square';
-
-    return s;
-  }catch(e){
-    return {...defaults,inventory:{...defaults.inventory},visited:['square'],current:'square'};
-  }
-}
+const defaultState = () => ({
+  name:"Путник",energy:100,xp:0,level:1,credits:0,spent:0,actions:0,explores:0,helps:0,resources:0,challenges:0,
+  visited:[],talked:[],doneTasks:[],claimedTasks:[],claimedLong:[],unlocked:["square"],logs:[],
+  createdAt:today(),lastSeen:now(),lastDaily:"",daily:{date:today(),explore:0,help:0,actions:0,resources:0},
+  eventIndex:0
+});
 
 let state = loadState();
 
-const $ = id => document.getElementById(id);
-
-const districts = [
-  {
-    id:'square',
-    name:'Центральная площадь',
-    short:'Центр города',
-    emoji:'🏙',
-    level:1,
-    desc:'Сердце ZERO CITY. Здесь начинается твоя история.',
-    event:'Первое сообщение',
-    story:'На городском терминале появляется сообщение: «Добро пожаловать в ZERO CITY. Твоё прошлое осталось за пределами города».',
-    choices:[
-      {name:'Изучить терминал',cost:5,xp:15,coins:5},
-      {name:'Осмотреть площадь',cost:8,xp:18,coins:8}
-    ]
-  },
-  {
-    id:'green',
-    name:'Зелёный сектор',
-    short:'Тихий район',
-    emoji:'🌿',
-    level:2,
-    desc:'Заброшенные сады и старые исследовательские станции.',
-    event:'Сигнал из сада',
-    story:'Среди деревьев мигает небольшой исследовательский маяк. Кто-то оставил его включённым.',
-    choices:[
-      {name:'Проверить маяк',cost:8,xp:22,coins:10},
-      {name:'Изучить растения',cost:5,xp:16,coins:7}
-    ]
-  },
-  {
-    id:'archive',
-    name:'Архив',
-    short:'Забытые знания',
-    emoji:'📚',
-    level:3,
-    desc:'Место, где хранятся записи о прошлом города.',
-    event:'Закрытая запись',
-    story:'На старом терминале обнаружена запись, доступ к которой давно закрыт.',
-    choices:[
-      {name:'Восстановить запись',cost:12,xp:30,coins:15},
-      {name:'Изучить документы',cost:7,xp:20,coins:10}
-    ]
-  },
-  {
-    id:'observatory',
-    name:'Обсерватория',
-    short:'Вид на весь город',
-    emoji:'🔭',
-    level:5,
-    desc:'Высокая башня, откуда виден весь город.',
-    event:'Неизвестный сигнал',
-    story:'Оборудование обсерватории фиксирует необычный сигнал. Его источник неизвестен.',
-    choices:[
-      {name:'Исследовать сигнал',cost:15,xp:40,coins:20},
-      {name:'Проверить оборудование',cost:10,xp:25,coins:14}
-    ]
-  }
-];
-
-const characters = {
-  mira:{
-    name:'Мира',
-    text:'Я изучаю историю ZERO CITY. Многие считают, что город хранит больше секретов, чем кажется. Начни с Центральной площади — там есть старый терминал.'
-  },
-  leon:{
-    name:'Леон',
-    text:'Привет! Я занимаюсь ремонтом оборудования. Если найдёшь старые детали в Зелёном секторе, обязательно расскажи мне.'
-  },
-  ada:{
-    name:'Ада',
-    text:'Добро пожаловать. Я храню архивы города. Когда достигнешь третьего уровня, сможешь получить доступ к некоторым старым записям.'
-  }
-};
-
-const tasks = [
-  {
-    id:'visit',
-    title:'Первое путешествие',
-    desc:'Открой второй район города.',
-    rewardXP:30,
-    rewardCoins:15,
-    check:()=>state.visited.length>=2
-  },
-  {
-    id:'resident',
-    title:'Знакомство',
-    desc:'Поговори хотя бы с одним жителем.',
-    rewardXP:20,
-    rewardCoins:10,
-    check:()=>state.talked.length>=1
-  },
-  {
-    id:'event',
-    title:'Первое событие',
-    desc:'Заверши событие в любом районе.',
-    rewardXP:35,
-    rewardCoins:20,
-    check:()=>state.eventDone.length>=1
-  },
-  {
-    id:'explore',
-    title:'Исследователь',
-    desc:'Открой три района города.',
-    rewardXP:50,
-    rewardCoins:30,
-    check:()=>state.visited.length>=3
-  }
-];
+function loadState(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return defaultState();
+    const parsed=JSON.parse(raw),base=defaultState();
+    const s={...base,...parsed};
+    if(!Array.isArray(s.logs))s.logs=[];
+    if(!Array.isArray(s.visited))s.visited=[];
+    if(!Array.isArray(s.unlocked))s.unlocked=["square"];
+    if(!s.daily||s.daily.date!==today()){
+      s.daily={date:today(),explore:0,help:0,actions:0,resources:0};
+      s.claimedTasks=[];
+    }
+    return s;
+  }catch(e){return defaultState();}
+}
 
 function save(){
-  try{
-    localStorage.setItem(SAVE_KEY,JSON.stringify(state));
-  }catch(e){
-    console.error('Не удалось сохранить прогресс',e);
-  }
-  render();
+  state.lastSeen=now();
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}
+  catch(e){toast("Не удалось сохранить прогресс в браузере.");}
 }
 
-function record(message){
-  state.log.push(message);
-  state.log = state.log.slice(-30);
+function toast(message){
+  const el=$("toast");
+  el.textContent=message;
+  el.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer=setTimeout(()=>el.classList.remove("show"),2300);
 }
 
-function addXP(amount){
-  const oldLevel = state.level;
-  state.xp += amount;
-  state.level = Math.floor(state.xp/100)+1;
+function safeName(s){
+  return String(s||"").replace(/[<>]/g,"").trim().slice(0,20)||"Путник";
+}
 
-  if(state.level>oldLevel){
-    record('Новый уровень: '+state.level+'!');
+function addLog(title,detail){
+  state.logs.unshift({title,detail,time:now()});
+  state.logs=state.logs.slice(0,35);
+}
+
+function gainXP(amount){
+  state.xp+=amount;
+  let levels=0;
+  while(state.xp>=XP_PER_LEVEL){
+    state.xp-=XP_PER_LEVEL;
+    state.level++;
+    levels++;
   }
+  if(levels){
+    state.credits+=levels*25;
+    state.energy=Math.min(MAX_ENERGY,state.energy+15*levels);
+    toast("Новый уровень: "+state.level+"! +"+(25*levels)+" ◆");
+  }
+  unlockLocations();
+}
+
+function unlockLocations(){
+  locations.forEach(l=>{
+    if(state.level>=l.level&&!state.unlocked.includes(l.id)){
+      state.unlocked.push(l.id);
+      addLog("Открыт район: "+l.name,"Теперь доступна новая часть города.");
+    }
+  });
 }
 
 function regenEnergy(){
-  const now = Date.now();
-
-  if(state.energy>=100){
-    state.energy=100;
-    state.energyUpdatedAt=now;
-    return false;
-  }
-
-  const gained = Math.floor((now-state.energyUpdatedAt)/ENERGY_INTERVAL);
-
-  if(gained<=0) return false;
-
-  state.energy = Math.min(100,state.energy+gained);
-  state.energyUpdatedAt += gained*ENERGY_INTERVAL;
-
-  if(state.energy>=100){
-    state.energyUpdatedAt=now;
-  }
-
-  try{
-    localStorage.setItem(SAVE_KEY,JSON.stringify(state));
-  }catch(e){}
-
-  return true;
+  const elapsed=Math.max(0,now()-(state.lastSeen||now()));
+  const restored=Math.floor(elapsed/60000)*ENERGY_PER_MINUTE;
+  if(restored>0)state.energy=Math.min(MAX_ENERGY,state.energy+restored);
 }
 
-function spendEnergy(amount){
-  regenEnergy();
+const events=[
+ ["Неизвестный город","Ты оказался в новом городе. У тебя есть энергия и возможность сделать первый шаг. Как поступишь?"],
+ ["Сигнал на старой станции","На заброшенной станции мигает неизвестный маяк. Возможно, это чья-то просьба о помощи."],
+ ["Незнакомец у площади","Житель города ищет человека, который согласится выслушать его историю."],
+ ["Следы за рынком","Ты замечаешь следы, ведущие к складам. Там могут быть полезные ресурсы."],
+ ["Тихий вечер в Zero City","Город ненадолго затих. Самое время решить, куда направить свои силы."]
+];
 
-  if(state.energy<amount) return false;
+const locations=[
+ {id:"square",name:"Центральная площадь",icon:"🏙️",level:1,desc:"Сердце города. Здесь начинаются истории.",event:"На площади многолюдно. Курьер просит помочь найти потерянную посылку.",choice:"Помочь курьеру",reward:18,energy:6,xp:18},
+ {id:"green",name:"Зелёный сектор",icon:"🌿",level:2,desc:"Тихий район, полный старых маршрутов.",event:"В парке сломался фонарь. Можно осмотреть проводку и сообщить службам.",choice:"Осмотреть фонарь",reward:22,energy:8,xp:24},
+ {id:"archive",name:"Городской архив",icon:"📚",level:3,desc:"Здесь хранятся забытые истории.",event:"Архивариус ищет пропавшую страницу из городской хроники.",choice:"Изучить архив",reward:30,energy:10,xp:30},
+ {id:"observatory",name:"Обсерватория",icon:"🔭",level:5,desc:"Самая высокая точка города.",event:"Старый телескоп настроен на странный сигнал.",choice:"Изучить сигнал",reward:45,energy:14,xp:42}
+];
 
-  if(state.energy>=100){
-    state.energyUpdatedAt=Date.now();
-  }
-
-  state.energy-=amount;
-  return true;
-}
-
-function currentDistrict(){
-  return districts.find(d=>d.id===state.current) || districts[0];
-}
-
-function showPage(page,button){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  $(page).classList.add('active');
-
-  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
-  button.classList.add('active');
-
-  render();
-}
-
-function selectDistrict(id){
-  const d = districts.find(x=>x.id===id);
-  if(!d) return;
-
-  if(state.level<d.level){
-    $('toast').textContent='Этот район откроется на '+d.level+' уровне.';
-    return;
-  }
-
-  if(!state.visited.includes(id)){
-    state.visited.push(id);
-    record('Открыт район: '+d.name);
-  }
-
-  state.current=id;
-  $('toast').textContent='';
-  save();
-}
-
-function doEvent(index){
-  const d=currentDistrict();
-
-  if(state.eventDone.includes(d.id)){
-    $('toast').textContent='Событие этого района уже завершено.';
-    return;
-  }
-
-  const choice=d.choices[index];
-  if(!choice) return;
-
-  if(!spendEnergy(choice.cost)){
-    $('toast').textContent='Недостаточно энергии. Подожди восстановления.';
-    return;
-  }
-
-  addXP(choice.xp);
-  state.coins+=choice.coins;
-  state.eventDone.push(d.id);
-
-  record(d.name+': '+choice.name+' (+'+choice.xp+' XP, +'+choice.coins+' кредитов)');
-
-  save();
-  $('toast').textContent='Событие завершено! Награда получена.';
-}
-
-function talk(id){
-  const person=characters[id];
-  if(!person) return;
-
-  $('npcToast').textContent=person.name+': «'+person.text+'»';
-
-  if(!state.talked.includes(id)){
-    state.talked.push(id);
-    record('Познакомился с персонажем: '+person.name);
-    save();
-  }
-}
-
-function claimTask(id){
-  const task=tasks.find(x=>x.id===id);
-  if(!task || state.done.includes(id)) return;
-
-  if(!task.check()) return;
-
-  state.done.push(id);
-  addXP(task.rewardXP);
-  state.coins+=task.rewardCoins;
-
-  record('Выполнено задание: '+task.title);
-  save();
-}
-
-function buyItem(id){
-  const items={
-    cell:{price:20,name:'Энергоблок'},
-    notes:{price:30,name:'Архивные записи'}
-  };
-
-  const item=items[id];
-  if(!item) return;
-
-  if(state.coins<item.price){
-    $('shopToast').textContent='Недостаточно кредитов!';
-    return;
-  }
-
-  state.coins-=item.price;
-  state.inventory[id]++;
-  record('Куплено: '+item.name);
-
-  save();
-  $('shopToast').textContent='Покупка успешна!';
-}
-
-function useItem(id){
-  if(!state.inventory[id] || state.inventory[id]<=0) return;
-
-  if(id==='cell'){
-    regenEnergy();
-
-    if(state.energy>=100){
-      $('shopToast').textContent='Энергия уже полностью восстановлена.';
-      return;
-    }
-
-    state.inventory.cell--;
-    state.energy=Math.min(100,state.energy+30);
-
-    if(state.energy>=100){
-      state.energyUpdatedAt=Date.now();
-    }
-
-    record('Использован энергоблок. Энергия восстановлена.');
-  }
-
-  if(id==='notes'){
-    state.inventory.notes--;
-    addXP(25);
-    record('Изучены архивные записи: +25 XP.');
-  }
-
-  save();
-  $('shopToast').textContent='Предмет использован!';
-}
-
-function resetGame(){
-  if(!confirm('Точно начать игру заново? Весь прогресс будет удалён.')) return;
-
-  state={
-    ...defaults,
-    energyUpdatedAt:Date.now(),
-    inventory:{cell:0,notes:0},
-    visited:['square'],
-    current:'square',
-    talked:[],
-    done:[],
-    eventDone:[],
-    log:[]
-  };
-
-  try{
-    localStorage.removeItem(SAVE_KEY);
-  }catch(e){}
-
-  $('toast').textContent='Новая история начинается.';
-  $('npcToast').textContent='';
-  $('shopToast').textContent='';
-
-  save();
-}
-
-function render(){
-  regenEnergy();
-
-  $('energy').textContent=state.energy;
-  $('xp').textContent=state.xp;
-  $('level').textContent=state.level;
-  $('coins').textContent=state.coins;
-
-  const d=currentDistrict();
-
-  $('districtTitle').textContent=d.name;
-  $('districtDesc').textContent=d.desc;
-  $('eventTitle').textContent=d.event;
-  $('eventDesc').textContent=d.story;
-
-  const progress=state.xp%100;
-  $('progressText').textContent=progress+' / 100 XP';
-  $('progress').style.width=progress+'%';
-
-  $('districts').innerHTML=districts.map(x=>{
-    const open=state.level>=x.level;
-    const visited=state.visited.includes(x.id);
-
-    return `
-      <div class="district ${open?'':'locked'}">
-        <div cla
+const actions={
+ explore:{name:"Исследование",cost:12,xp:24,credits:8,run:()=>{
+   state.explores++;state.daily.explore++;
+   return "Ты изучил новый маршрут и нашёл полезные сведения.";
+ }},
+ sc
