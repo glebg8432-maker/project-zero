@@ -639,6 +639,255 @@ document.addEventListener("visibilitychange",()=>{
     save();
   }
 });
+  
+// ==========================================
+// PROJECT ZERO — ECONOMY UPDATE 1.1
+// Inventory + Shop + Upgrades
+// ==========================================
+
+state.inventory = state.inventory || {
+  materials: 0,
+  parts: 0,
+  energyCells: 0
+};
+
+state.upgrades = state.upgrades || {
+  tool: 0,
+  backpack: 0,
+  workshop: 0
+};
+
+state.inventory.materials = Number(state.inventory.materials) || 0;
+state.inventory.parts = Number(state.inventory.parts) || 0;
+state.inventory.energyCells = Number(state.inventory.energyCells) || 0;
+
+state.upgrades.tool = Number(state.upgrades.tool) || 0;
+state.upgrades.backpack = Number(state.upgrades.backpack) || 0;
+state.upgrades.workshop = Number(state.upgrades.workshop) || 0;
+
+const economyItems = [
+  {
+    id: "tool",
+    name: "Улучшенный инструмент",
+    icon: "🛠️",
+    desc: "Увеличивает награду за поиск ресурсов.",
+    price: 100,
+    max: 5
+  },
+  {
+    id: "backpack",
+    name: "Вместительный рюкзак",
+    icon: "🎒",
+    desc: "Увеличивает максимальный запас материалов.",
+    price: 120,
+    max: 5
+  },
+  {
+    id: "workshop",
+    name: "Мастерская",
+    icon: "🏭",
+    desc: "Даёт дополнительные материалы за действия.",
+    price: 180,
+    max: 3
+  }
+];
+
+function materialCapacity() {
+  return 50 + state.upgrades.backpack * 30;
+}
+
+function addMaterials(amount) {
+  const before = state.inventory.materials;
+  state.inventory.materials = Math.min(
+    materialCapacity(),
+    before + amount
+  );
+  return state.inventory.materials - before;
+}
+
+function buyUpgrade(id) {
+  const item = economyItems.find(x => x.id === id);
+  if (!item) return;
+
+  const level = state.upgrades[id];
+
+  if (level >= item.max) {
+    toast("Улучшение уже достигло максимального уровня.");
+    return;
+  }
+
+  const price = item.price * (level + 1);
+
+  if (state.credits < price) {
+    toast("Недостаточно кредитов!");
+    return;
+  }
+
+  state.credits -= price;
+  state.upgrades[id]++;
+
+  addLog(
+    "Покупка: " + item.name,
+    "Уровень улучшения: " + state.upgrades[id]
+  );
+
+  save();
+  render();
+  toast("Улучшение приобретено!");
+}
+
+function buyEnergyCell() {
+  if (state.credits < 35) {
+    toast("Нужно 35 кредитов.");
+    return;
+  }
+
+  if (state.energy >= MAX_ENERGY) {
+    toast("Энергия уже полностью восстановлена.");
+    return;
+  }
+
+  state.credits -= 35;
+  state.energy = Math.min(MAX_ENERGY, state.energy + 30);
+
+  save();
+  render();
+  toast("Получено +30 энергии!");
+}
+
+// Дополнительные награды за игровые действия
+const oldActionRuns = {};
+
+Object.keys(actions).forEach(key => {
+  oldActionRuns[key] = actions[key].run;
+
+  actions[key].run = function() {
+    const result = oldActionRuns[key]();
+
+    let materials = 0;
+
+    if (key === "scavenge") {
+      materials = 3 + state.upgrades.tool;
+      actions.scavenge.credits =
+        14 + state.upgrades.tool * 4;
+    }
+
+    if (key === "explore") {
+      materials = 1;
+      actions.explore.xp =
+        24 + state.upgrades.tool * 2;
+    }
+
+    if (state.upgrades.workshop > 0) {
+      materials += state.upgrades.workshop;
+    }
+
+    const gained = addMaterials(materials);
+
+    if (gained > 0) {
+      addLog("Получены материалы", "+" + gained + " материалов");
+    }
+
+    return result;
+  };
+});
+
+function renderEconomy() {
+  let panel = document.getElementById("economyPanel");
+
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.id = "economyPanel";
+
+    const stats = document.querySelector(".stats");
+    stats.insertAdjacentElement("afterend", panel);
+  }
+
+  panel.innerHTML = `
+    <div class="section-head">
+      <h2>ИНВЕНТАРЬ</h2>
+      <span>твои ресурсы</span>
+    </div>
+
+    <div class="two-col">
+      <div class="mini-stat">
+        <small>📦 Материалы</small>
+        <b>${state.inventory.materials}/${materialCapacity()}</b>
+      </div>
+
+      <div class="mini-stat">
+        <small>🔩 Детали</small>
+        <b>${state.inventory.parts}</b>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2>МАГАЗИН ZERO CITY</h2>
+      <span>улучшай возможности</span>
+    </div>
+
+    <div class="card">
+      ${economyItems.map(item => {
+        const level = state.upgrades[item.id];
+        const price = item.price * (level + 1);
+        const maxed = level >= item.max;
+
+        return `
+          <div class="task" style="padding:12px 0;border-bottom:1px solid #263247">
+            <div class="task-icon">${item.icon}</div>
+
+            <div class="task-main">
+              <b>${item.name}</b>
+              <small>${item.desc}</small>
+              <small>Уровень ${level}/${item.max}</small>
+            </div>
+
+            <button
+              class="claim"
+              data-buy="${item.id}"
+              ${maxed || state.credits < price ? "disabled" : ""}
+            >
+              ${maxed ? "Максимум" : price + " ◆"}
+            </button>
+          </div>
+        `;
+      }).join("")}
+
+      <div class="task" style="padding:12px 0">
+        <div class="task-icon">⚡</div>
+        <div class="task-main">
+          <b>Энергетическая ячейка</b>
+          <small>Восстанавливает 30 энергии.</small>
+        </div>
+        <button class="claim" id="buyEnergyCell">35 ◆</button>
+      </div>
+    </div>
+
+    <div class="notice">
+      Инструменты повышают награды, рюкзак расширяет вместимость,
+      мастерская помогает получать больше материалов.
+    </div>
+  `;
+
+  panel.querySelectorAll("[data-buy]").forEach(button => {
+    button.addEventListener("click", () => {
+      buyUpgrade(button.dataset.buy);
+    });
+  });
+
+  document.getElementById("buyEnergyCell").onclick = buyEnergyCell;
+}
+
+// Подключаем экономику к существующему обновлению интерфейса
+const previousRender = render;
+
+render = function() {
+  previousRender();
+  renderEconomy();
+};
+
+render();
+
 })();
 </script>
 </body>
